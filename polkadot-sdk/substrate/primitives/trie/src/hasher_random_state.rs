@@ -80,7 +80,7 @@ fn extra_randomness() -> Option<&'static [u8; 16]> {
 }
 
 /// A wrapper around `FoldHashBuilder` that adds extra randomness to the hashers it creates.
-#[derive(Copy, Clone, Debug)]
+#[derive(Clone, Debug)]
 pub struct RandomState {
 	default: FoldHashBuilder,
 	extra_randomness: Option<&'static [u8; 16]>,

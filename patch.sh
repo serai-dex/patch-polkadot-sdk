@@ -776,6 +776,7 @@ cargo_upgrade digest 0.11.0
 cargo_upgrade directories 6.0.0
 cargo_upgrade ed25519-dalek 3.0.0
 cargo_upgrade foldhash 0.2.0
+sed -i s/"Copy, "/""/ ./polkadot-sdk/substrate/primitives/trie/src/hasher_random_state.rs
 cargo_upgrade governor 0.10.0
 cargo_upgrade hash-db 0.17.0
 cargo_upgrade itertools 0.14.0
