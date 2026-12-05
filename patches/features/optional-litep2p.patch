@@ -195,11 +195,20 @@ index 1f40ea9..1cd5381 100644
 +litep2p = { workspace = true, optional = true }
  log = { workspace = true, default-features = true }
  mockall = { workspace = true }
+@@ -49,7 +49,7 @@ partial_sort = { workspace = true }
+ pin-project = { workspace = true }
+ prometheus-endpoint = { workspace = true, default-features = true }
+ rand = { workspace = true, default-features = true }
+-rustls = { workspace = true }
++rustls = { workspace = true, optional = true }
+ sc-client-api = { workspace = true, default-features = true }
+ sc-network-common = { workspace = true, default-features = true }
+ sc-network-types = { workspace = true, default-features = true }
 @@ -99,3 +99,4 @@ prost-build = { workspace = true }
 
  [features]
  default = []
-+litep2p = ["dep:litep2p", "sc-network-types/litep2p"]
++litep2p = ["dep:rustls", "dep:litep2p", "sc-network-types/litep2p"]
 diff --git a/substrate/client/network/src/config.rs b/substrate/client/network/src/config.rs
 index dd7e77e..9748954 100644
 --- a/substrate/client/network/src/config.rs
