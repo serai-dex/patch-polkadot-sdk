@@ -425,12 +425,6 @@ version = "0.3.0"
 version = "0.49.0"
 default-features = false
 
-[workspace.dependencies.linked-hash-map]
-version = "0.5.4"
-
-[workspace.dependencies.linked_hash_set]
-version = "0.1.4"
-
 [workspace.dependencies.litep2p]
 version = "0.17.0"
 features = [
@@ -497,9 +491,6 @@ version = "0.5.0"
 [workspace.dependencies.parking_lot]
 version = "0.12.1"
 default-features = false
-
-[workspace.dependencies.partial_sort]
-version = "1.0.0"
 
 [workspace.dependencies.paste]
 version = "1.0.15"

@@ -45,8 +45,8 @@ workspace = true
 optional = true
 workspace = true
 
-[dependencies.linked-hash-map]
-workspace = true
+[dependencies.hashlink]
+version = "0.12"
 
 [dependencies.log]
 workspace = true

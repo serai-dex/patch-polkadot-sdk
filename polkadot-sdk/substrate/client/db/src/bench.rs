@@ -21,7 +21,7 @@
 use crate::{DbState, DbStateBuilder};
 use hash_db::{Hasher as DbHasher, Prefix};
 use kvdb::{DBTransaction, KeyValueDB};
-use linked_hash_map::LinkedHashMap;
+use hashlink::linked_hash_map::LinkedHashMap;
 use parking_lot::Mutex;
 use sp_core::{
 	hexdisplay::HexDisplay,
@@ -237,7 +237,7 @@ impl KeyTracker {
 			if let Some(child_trie_key) = &key.child_trie_key {
 				self.child_keys
 					.entry(child_trie_key.clone())
-					.or_default()
+					.or_insert_with(Default::default)
 					.insert(key.key.clone(), whitelisted);
 			} else {
 				self.main_keys.insert(key.key.clone(), whitelisted);

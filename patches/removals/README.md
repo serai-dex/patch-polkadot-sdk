@@ -35,6 +35,9 @@
   `sc-offchain`, etc. This allows removing a variety of crates for HTTP from
   the tree.
 
+- `partial_sort`: Replaces `partial_sort` in favor of `sort`. While less
+  efficient, the dependency isn't sufficiently worthwhile.
+
 - `primitive-types`: Removes `primitive-types` in favor of direct usage of its
   underlying dependencies.
 

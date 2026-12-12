@@ -18,7 +18,7 @@
 
 use std::{collections::HashMap, fmt::Debug, hash};
 
-use linked_hash_map::LinkedHashMap;
+use hashlink::linked_hash_map::LinkedHashMap;
 use tracing::trace;
 
 use super::{watcher, BlockHash, ChainApi, ExtrinsicHash};

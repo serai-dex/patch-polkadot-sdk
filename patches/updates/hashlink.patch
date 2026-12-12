@@ -1,0 +1,166 @@
+diff --git a/substrate/client/authority-discovery/Cargo.toml b/substrate/client/authority-discovery/Cargo.toml
+index 54fdca5a67b2..e1cb9c57f9d1 100644
+--- a/substrate/client/authority-discovery/Cargo.toml
++++ b/substrate/client/authority-discovery/Cargo.toml
+@@ -22,7 +22,7 @@ codec = { workspace = true }
+ futures = { workspace = true }
+ futures-timer = { workspace = true }
+ ip_network = { workspace = true }
+-linked_hash_set = { workspace = true }
++hashlink = { version = "0.12" }
+ log = { workspace = true, default-features = true }
+ prometheus-endpoint = { workspace = true, default-features = true }
+ prost = { workspace = true }
+diff --git a/substrate/client/authority-discovery/src/worker.rs b/substrate/client/authority-discovery/src/worker.rs
+index 7c066975b7bc..1d9d4bc2d85c 100644
+--- a/substrate/client/authority-discovery/src/worker.rs
++++ b/substrate/client/authority-discovery/src/worker.rs
+@@ -35,7 +35,7 @@ use futures::{channel::mpsc, future, stream::Fuse, FutureExt, Stream, StreamExt}
+ 
+ use codec::{Decode, Encode};
+ use ip_network::IpNetwork;
+-use linked_hash_set::LinkedHashSet;
++use hashlink::linked_hash_set::LinkedHashSet;
+ use sc_network_types::kad::{Key, PeerRecord, Record};
+ 
+ use log::{debug, error, info, trace};
+diff --git a/substrate/client/db/Cargo.toml b/substrate/client/db/Cargo.toml
+index 3154b5e03b5b..1f9c703344ab 100644
+--- a/substrate/client/db/Cargo.toml
++++ b/substrate/client/db/Cargo.toml
+@@ -28,7 +28,7 @@ hash-db = { workspace = true, default-features = true }
+ kvdb = { workspace = true }
+ kvdb-memorydb = { workspace = true }
+ kvdb-rocksdb = { optional = true, workspace = true }
+-linked-hash-map = { workspace = true }
++hashlink = { version = "0.12" }
+ log = { workspace = true, default-features = true }
+ parity-db = { workspace = true }
+ parking_lot = { workspace = true, default-features = true }
+diff --git a/substrate/client/db/src/bench.rs b/substrate/client/db/src/bench.rs
+index 5065571df3bf..81f6f61be91f 100644
+--- a/substrate/client/db/src/bench.rs
++++ b/substrate/client/db/src/bench.rs
+@@ -21,7 +21,7 @@
+ use crate::{DbState, DbStateBuilder};
+ use hash_db::{Hasher as DbHasher, Prefix};
+ use kvdb::{DBTransaction, KeyValueDB};
+-use linked_hash_map::LinkedHashMap;
++use hashlink::linked_hash_map::LinkedHashMap;
+ use parking_lot::Mutex;
+ use sp_core::{
+ 	hexdisplay::HexDisplay,
+@@ -237,7 +237,7 @@ impl KeyTracker {
+ 			if let Some(child_trie_key) = &key.child_trie_key {
+ 				self.child_keys
+ 					.entry(child_trie_key.clone())
+-					.or_default()
++					.or_insert_with(Default::default)
+ 					.insert(key.key.clone(), whitelisted);
+ 			} else {
+ 				self.main_keys.insert(key.key.clone(), whitelisted);
+diff --git a/substrate/client/db/src/lib.rs b/substrate/client/db/src/lib.rs
+index b2b4cbe863b9..5159e67f4c44 100644
+--- a/substrate/client/db/src/lib.rs
++++ b/substrate/client/db/src/lib.rs
+@@ -41,7 +41,7 @@ mod stats;
+ mod upgrade;
+ mod utils;
+ 
+-use linked_hash_map::LinkedHashMap;
++use hashlink::linked_hash_map::LinkedHashMap;
+ use log::{debug, trace, warn};
+ use parking_lot::{Mutex, RwLock};
+ use prometheus_endpoint::Registry;
+@@ -756,7 +756,7 @@ impl<Block: BlockT> BlockchainDb<Block> {
+ impl<Block: BlockT> sc_client_api::blockchain::HeaderBackend<Block> for BlockchainDb<Block> {
+ 	fn header(&self, hash: Block::Hash) -> ClientResult<Option<Block::Header>> {
+ 		let mut cache = self.header_cache.lock();
+-		if let Some(result) = cache.get_refresh(&hash) {
++		if let Some(result) = cache.to_back(&hash) {
+ 			return Ok(result.clone());
+ 		}
+ 		let header = utils::read_header(
+diff --git a/substrate/client/network/Cargo.toml b/substrate/client/network/Cargo.toml
+index ecc1f1ee2213..3326f9513188 100644
+--- a/substrate/client/network/Cargo.toml
++++ b/substrate/client/network/Cargo.toml
+@@ -39,7 +39,7 @@ futures-timer = { workspace = true }
+ hmac = { workspace = true }
+ ip_network = { workspace = true }
+ libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux"], workspace = true }
+-linked_hash_set = { workspace = true }
++hashlink = { version = "0.12" }
+ litep2p = { workspace = true, optional = true }
+ log = { workspace = true, default-features = true }
+ mockall = { workspace = true }
+diff --git a/substrate/client/network/src/discovery.rs b/substrate/client/network/src/discovery.rs
+index 853e0e37bb24..1bad35655951 100644
+--- a/substrate/client/network/src/discovery.rs
++++ b/substrate/client/network/src/discovery.rs
+@@ -79,7 +79,7 @@ use libp2p::{
+ 	},
+ 	PeerId,
+ };
+-use linked_hash_set::LinkedHashSet;
++use hashlink::linked_hash_set::LinkedHashSet;
+ use log::{debug, error, info, trace, warn};
+ use sp_core::hexdisplay::HexDisplay;
+ use std::{
+@@ -732,7 +732,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
+ 
+ 		if let Some(ephemeral_addresses) = self.ephemeral_addresses.get(&peer_id) {
+ 			ephemeral_addresses.iter().for_each(|address| {
+-				list.insert_if_absent(address.clone());
++				list.get_or_insert(address.clone());
+ 			});
+ 		}
+ 
+@@ -760,7 +760,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
+ 			}
+ 
+ 			list_to_filter.into_iter().for_each(|address| {
+-				list.insert_if_absent(address);
++				list.get_or_insert(address);
+ 			});
+ 		}
+ 
+diff --git a/substrate/client/network/src/utils.rs b/substrate/client/network/src/utils.rs
+index 9e8c7028e714..893f19b74e2d 100644
+--- a/substrate/client/network/src/utils.rs
++++ b/substrate/client/network/src/utils.rs
+@@ -20,7 +20,7 @@
+ 
+ use futures::{stream::unfold, FutureExt, Stream, StreamExt};
+ use futures_timer::Delay;
+-use linked_hash_set::LinkedHashSet;
++use hashlink::linked_hash_set::LinkedHashSet;
+ 
+ use std::{hash::Hash, num::NonZeroUsize, time::Duration};
+ 
+diff --git a/substrate/client/transaction-pool/Cargo.toml b/substrate/client/transaction-pool/Cargo.toml
+index f279fcf98efe..6a32f40b3a6f 100644
+--- a/substrate/client/transaction-pool/Cargo.toml
++++ b/substrate/client/transaction-pool/Cargo.toml
+@@ -26,7 +26,7 @@ futures = { workspace = true }
+ futures-timer = { workspace = true }
+ indexmap = { workspace = true }
+ itertools = { workspace = true }
+-linked-hash-map = { workspace = true }
++hashlink = { version = "0.12" }
+ parking_lot = { workspace = true, default-features = true }
+ prometheus-endpoint = { workspace = true, default-features = true }
+ sc-client-api = { workspace = true, default-features = true }
+diff --git a/substrate/client/transaction-pool/src/graph/listener.rs b/substrate/client/transaction-pool/src/graph/listener.rs
+index cc0e7d90c885..976874658af6 100644
+--- a/substrate/client/transaction-pool/src/graph/listener.rs
++++ b/substrate/client/transaction-pool/src/graph/listener.rs
+@@ -18,7 +18,7 @@
+ 
+ use std::{collections::HashMap, fmt::Debug, hash};
+ 
+-use linked_hash_map::LinkedHashMap;
++use hashlink::linked_hash_map::LinkedHashMap;
+ use tracing::trace;
+ 
+ use super::{watcher, BlockHash, ChainApi, ExtrinsicHash};

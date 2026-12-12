@@ -3240,21 +3240,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "linked-hash-map"
-version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0717cef1bc8b636c6e1c1bbdefc09e6322da8a9321966e8928ef80d20f7f770f"
-
-[[package]]
-name = "linked_hash_set"
-version = "0.1.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "984fb35d06508d1e69fc91050cceba9c0b748f983e6739fa2c7a9237154c52c8"
-dependencies = [
- "linked-hash-map",
-]
-
-[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4027,12 +4012,6 @@ dependencies = [
  "smallvec",
  "windows-link",
 ]
-
-[[package]]
-name = "partial_sort"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "911e0f25a1142e16a3ad3e16b15508823fe46a4f503c59bb4bcf61d5c467a06a"
 
 [[package]]
 name = "paste"
@@ -4972,8 +4951,8 @@ dependencies = [
  "async-trait",
  "futures",
  "futures-timer",
+ "hashlink",
  "ip_network",
- "linked_hash_set",
  "log",
  "parity-scale-codec",
  "prost",
@@ -5078,10 +5057,10 @@ name = "sc-client-db"
 version = "0.57.0"
 dependencies = [
  "hash-db",
+ "hashlink",
  "kvdb",
  "kvdb-memorydb",
  "kvdb-rocksdb",
- "linked-hash-map",
  "log",
  "parity-db",
  "parity-scale-codec",
@@ -5328,14 +5307,13 @@ dependencies = [
  "fnv",
  "futures",
  "futures-timer",
+ "hashlink",
  "ip_network",
  "libp2p",
- "linked_hash_set",
  "litep2p",
  "log",
  "parity-scale-codec",
  "parking_lot",
- "partial_sort",
  "pin-project",
  "prometheus-client",
  "rand 0.8.6",
@@ -5669,9 +5647,9 @@ dependencies = [
  "async-trait",
  "futures",
  "futures-timer",
+ "hashlink",
  "indexmap",
  "itertools 0.14.0",
- "linked-hash-map",
  "parity-scale-codec",
  "parking_lot",
  "sc-client-api",

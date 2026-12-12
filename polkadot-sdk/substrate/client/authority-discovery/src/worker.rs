@@ -35,7 +35,7 @@ use futures::{channel::mpsc, future, stream::Fuse, FutureExt, Stream, StreamExt}
 
 use codec::{Decode, Encode};
 use ip_network::IpNetwork;
-use linked_hash_set::LinkedHashSet;
+use hashlink::linked_hash_set::LinkedHashSet;
 use sc_network_types::kad::{Key, PeerRecord, Record};
 
 use log::{debug, error, info, trace};

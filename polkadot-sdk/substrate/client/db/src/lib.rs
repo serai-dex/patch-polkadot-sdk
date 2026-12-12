@@ -41,7 +41,7 @@ mod stats;
 mod upgrade;
 mod utils;
 
-use linked_hash_map::LinkedHashMap;
+use hashlink::linked_hash_map::LinkedHashMap;
 use log::{debug, trace, warn};
 use parking_lot::{Mutex, RwLock};
 use prometheus_endpoint::Registry;
@@ -756,7 +756,7 @@ impl<Block: BlockT> BlockchainDb<Block> {
 impl<Block: BlockT> sc_client_api::blockchain::HeaderBackend<Block> for BlockchainDb<Block> {
 	fn header(&self, hash: Block::Hash) -> ClientResult<Option<Block::Header>> {
 		let mut cache = self.header_cache.lock();
-		if let Some(result) = cache.get_refresh(&hash) {
+		if let Some(result) = cache.to_back(&hash) {
 			return Ok(result.clone());
 		}
 		let header = utils::read_header(

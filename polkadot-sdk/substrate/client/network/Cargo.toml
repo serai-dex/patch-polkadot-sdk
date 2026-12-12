@@ -82,8 +82,8 @@ workspace = true
 version = "0.25"
 default-features = false
 
-[dependencies.linked_hash_set]
-workspace = true
+[dependencies.hashlink]
+version = "0.12"
 
 [dependencies.litep2p]
 workspace = true
@@ -96,9 +96,6 @@ default-features = true
 [dependencies.parking_lot]
 workspace = true
 default-features = true
-
-[dependencies.partial_sort]
-workspace = true
 
 [dependencies.pin-project]
 workspace = true

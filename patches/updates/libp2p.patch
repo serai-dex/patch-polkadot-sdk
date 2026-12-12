@@ -165,7 +165,7 @@ index 1f40ea9..5087611 100644
 -libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux"], workspace = true }
 +libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux", "metrics"], workspace = true }
 +prometheus-client = { version = "0.25", default-features = false }
- linked_hash_set = { workspace = true }
+ hashlink = { version = "0.12" }
 diff --git a/substrate/client/network/types/src/multiaddr/protocol.rs b/substrate/client/network/types/src/multiaddr/protocol.rs
 index 21bc83b..7794a7d 100644
 --- a/substrate/client/network/types/src/multiaddr/protocol.rs

@@ -79,7 +79,7 @@ use libp2p::{
 	},
 	PeerId,
 };
-use linked_hash_set::LinkedHashSet;
+use hashlink::linked_hash_set::LinkedHashSet;
 use log::{debug, error, info, trace, warn};
 use sp_core::hexdisplay::HexDisplay;
 use std::{
@@ -732,7 +732,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
 
 		if let Some(ephemeral_addresses) = self.ephemeral_addresses.get(&peer_id) {
 			ephemeral_addresses.iter().for_each(|address| {
-				list.insert_if_absent(address.clone());
+				list.get_or_insert(address.clone());
 			});
 		}
 
@@ -760,7 +760,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
 			}
 
 			list_to_filter.into_iter().for_each(|address| {
-				list.insert_if_absent(address);
+				list.get_or_insert(address);
 			});
 		}
 
