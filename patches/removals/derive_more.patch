@@ -1,0 +1,30 @@
+diff --git a/substrate/client/sysinfo/src/sysinfo.rs b/substrate/client/sysinfo/src/sysinfo.rs
+index cacdaf9d69c5..34e13ba08da1 100644
+--- a/substrate/client/sysinfo/src/sysinfo.rs
++++ b/substrate/client/sysinfo/src/sysinfo.rs
+@@ -23,7 +23,7 @@ use sp_core::{sr25519, Pair};
+ use sp_io::crypto::sr25519_verify;
+ 
+ use core::f64;
+-use derive_more::From;
++
+ use rand::{seq::SliceRandom, Rng, RngCore};
+ use serde::{de::Visitor, Deserialize, Deserializer, Serialize, Serializer};
+ use std::{
+@@ -66,9 +66,15 @@ pub struct CheckFailure {
+ }
+ 
+ /// A list of metrics that failed to meet the minimum hardware requirements.
+-#[derive(Debug, Clone, PartialEq, From)]
++#[derive(Debug, Clone, PartialEq)]
+ pub struct CheckFailures(pub Vec<CheckFailure>);
+ 
++impl From<Vec<CheckFailure>> for CheckFailures {
++  fn from(failures: Vec<CheckFailure>) -> Self {
++	CheckFailures(failures)
++  }
++}
++
+ impl Display for CheckFailures {
+ 	fn fmt(&self, formatter: &mut Formatter) -> fmt::Result {
+ 		write!(formatter, "Failed checks: ")?;

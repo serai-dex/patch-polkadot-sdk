@@ -24,10 +24,6 @@ targets = ["x86_64-unknown-linux-gnu"]
 [lints]
 workspace = true
 
-[dependencies.derive_more]
-workspace = true
-default-features = true
-
 [dependencies.futures]
 workspace = true
 

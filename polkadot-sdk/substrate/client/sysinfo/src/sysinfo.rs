@@ -23,7 +23,7 @@ use sp_core::{sr25519, Pair};
 use sp_io::crypto::sr25519_verify;
 
 use core::f64;
-use derive_more::From;
+
 use rand::{seq::SliceRandom, Rng, RngCore};
 use serde::{de::Visitor, Deserialize, Deserializer, Serialize, Serializer};
 use std::{
@@ -66,8 +66,14 @@ pub struct CheckFailure {
 }
 
 /// A list of metrics that failed to meet the minimum hardware requirements.
-#[derive(Debug, Clone, PartialEq, From)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CheckFailures(pub Vec<CheckFailure>);
+
+impl From<Vec<CheckFailure>> for CheckFailures {
+  fn from(failures: Vec<CheckFailure>) -> Self {
+	CheckFailures(failures)
+  }
+}
 
 impl Display for CheckFailures {
 	fn fmt(&self, formatter: &mut Formatter) -> fmt::Result {

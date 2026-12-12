@@ -5571,7 +5571,6 @@ dependencies = [
 name = "sc-sysinfo"
 version = "52.0.0"
 dependencies = [
- "derive_more",
  "futures",
  "libc",
  "log",

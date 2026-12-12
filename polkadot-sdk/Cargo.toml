@@ -280,10 +280,6 @@ version = "0.2.0"
 [workspace.dependencies.derive-where]
 version = "1.2.7"
 
-[workspace.dependencies.derive_more]
-version = "1.0.0"
-default-features = false
-
 [workspace.dependencies.digest]
 version = "0.11.0"
 default-features = false
