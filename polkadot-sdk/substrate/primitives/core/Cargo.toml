@@ -50,7 +50,6 @@ features = [
 workspace = true
 
 [dependencies.futures]
-default-features = false
 optional = true
 workspace = true
 

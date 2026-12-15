@@ -1,13 +1,13 @@
-diff --git a/substrate/primitives/core/Cargo.toml b/substrate/primitives/core/Cargo.toml
-index 538fc8d3da62..e61135233708 100644
---- a/substrate/primitives/core/Cargo.toml
-+++ b/substrate/primitives/core/Cargo.toml
-@@ -28,7 +28,7 @@ bitflags = { workspace = true }
- bounded-collections = { workspace = true, features = ["scale-codec"] }
- bs58 = { optional = true, workspace = true }
- codec = { features = ["derive", "max-encoded-len"], workspace = true }
--futures = { optional = true, workspace = true }
-+futures = { default-features = false, optional = true, workspace = true }
- hash-db = { workspace = true }
- hash256-std-hasher = { workspace = true }
- impl-serde = { optional = true, workspace = true }
+diff --git a/Cargo.toml b/Cargo.toml
+index f2198cab51a0..08297cefe2cc 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -872,7 +872,7 @@ frame-system-rpc-runtime-api = { path = "substrate/frame/system/rpc/runtime-api"
+ frame-try-runtime = { path = "substrate/frame/try-runtime", default-features = false }
+ fs4 = { version = "0.7.0" }
+ fs_extra = { version = "1.3.0" }
+-futures = { version = "0.3.34" }
++futures = { version = "0.3.34", default-features = false }
+ futures-timer = { version = "3.0.2" }
+ futures-util = { version = "0.3.34", default-features = false }
+ generate-bags = { path = "substrate/utils/frame/generate-bags", default-features = false }

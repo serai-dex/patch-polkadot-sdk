@@ -64,7 +64,7 @@ index 0b3409767f..987a9b28a1 100644
 +++ b/substrate/primitives/core/Cargo.toml
 @@ -30,7 +30,7 @@ bs58 = { optional = true, workspace = true }
  codec = { features = ["derive", "max-encoded-len"], workspace = true }
- futures = { default-features = false, optional = true, workspace = true }
+ futures = { optional = true, workspace = true }
  hash-db = { workspace = true }
 -hash256-std-hasher = { workspace = true }
 +fnv = { version = "1", default-features = false }
