@@ -1,0 +1,13 @@
+diff --git a/substrate/primitives/core/Cargo.toml b/substrate/primitives/core/Cargo.toml
+index 538fc8d3da62..e61135233708 100644
+--- a/substrate/primitives/core/Cargo.toml
++++ b/substrate/primitives/core/Cargo.toml
+@@ -28,7 +28,7 @@ bitflags = { workspace = true }
+ bounded-collections = { workspace = true, features = ["scale-codec"] }
+ bs58 = { optional = true, workspace = true }
+ codec = { features = ["derive", "max-encoded-len"], workspace = true }
+-futures = { optional = true, workspace = true }
++futures = { default-features = false, optional = true, workspace = true }
+ hash-db = { workspace = true }
+ hash256-std-hasher = { workspace = true }
+ impl-serde = { optional = true, workspace = true }

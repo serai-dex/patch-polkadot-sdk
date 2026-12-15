@@ -1,5 +1,8 @@
 # Fixes for the `polkadot-sdk`
 
+- `core-futures`: Patches `sp-core` to not require `futures` with its default
+  features (`std`) enabled.
+
 - `sc-basic-authorship`: Has `sc-basic-authorship` check if an extrinsic was
   mandatory before checking if resources were exhausted. Then, if a mandatory
   extrinsic is ever flagged as exhausting resources, it panics as intended
