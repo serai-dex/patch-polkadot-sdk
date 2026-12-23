@@ -801,7 +801,7 @@ cargo_upgrade trie-db 0.33.0
 cargo_upgrade trie-root 0.19.0
 cargo_upgrade twox-hash 2.0.0
 cargo_upgrade unsigned-varint 0.8.0
-cargo_upgrade wasmtime 51.0.0
+cargo_upgrade wasmtime 52.0.1
 
 cd ./polkadot-sdk
 
