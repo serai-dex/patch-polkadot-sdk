@@ -21,7 +21,7 @@ use futures::{
 	ready,
 	task::{Context, Poll},
 };
-use libp2p::{core::transport::timeout::TransportTimeout, Transport};
+use libp2p_core::{transport::timeout::TransportTimeout, Transport};
 use std::{io, pin::Pin, time::Duration};
 
 /// Timeout after which a connection attempt is considered failed. Includes the WebSocket HTTP
@@ -66,7 +66,7 @@ pub(crate) trait StreamAndSink<I>: Stream + Sink<I> {}
 impl<T: ?Sized + Stream + Sink<I>, I> StreamAndSink<I> for T {}
 
 /// A type alias for the WebSocket transport.
-pub(crate) type WsTrans = libp2p::core::transport::Boxed<
+pub(crate) type WsTrans = libp2p_core::transport::Boxed<
 	Pin<
 		Box<
 			dyn StreamAndSink<Vec<u8>, Item = Result<Vec<u8>, io::Error>, Error = io::Error> + Send,

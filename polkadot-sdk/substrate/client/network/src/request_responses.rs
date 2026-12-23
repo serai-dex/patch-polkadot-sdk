@@ -42,14 +42,11 @@ use crate::{
 };
 
 use futures::{channel::oneshot, prelude::*};
-use libp2p::{
-	core::{transport::PortUse, Endpoint, Multiaddr},
-	request_response::{self, Behaviour, Codec, Message, ProtocolSupport, ResponseChannel},
-	swarm::{
-		behaviour::FromSwarm, handler::multi::MultiHandler, ConnectionDenied, ConnectionId,
-		NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
-	},
-	PeerId,
+use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
+use libp2p_request_response::{self as request_response, Behaviour, Codec, Message, ProtocolSupport, ResponseChannel};
+use libp2p_swarm::{
+	behaviour::FromSwarm, handler::multi::MultiHandler, ConnectionDenied, ConnectionId,
+	NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
 };
 
 use std::{
@@ -62,7 +59,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-pub use libp2p::request_response::{Config, InboundRequestId, OutboundRequestId};
+pub use libp2p_request_response::{Config, InboundRequestId, OutboundRequestId};
 
 /// Logging target for the file.
 const LOG_TARGET: &str = "sub-libp2p::request-response";

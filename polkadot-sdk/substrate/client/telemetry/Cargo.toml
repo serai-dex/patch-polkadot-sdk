@@ -32,12 +32,9 @@ features = ["std"]
 [dependencies.futures]
 workspace = true
 
-[dependencies.libp2p]
-features = [
-    "tcp",
-    "tokio",
-]
-workspace = true
+[dependencies.libp2p-core]
+version = "0.44"
+default-features = false
 
 [dependencies.log]
 workspace = true

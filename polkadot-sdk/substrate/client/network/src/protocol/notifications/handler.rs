@@ -72,12 +72,10 @@ use futures::{
 	lock::{Mutex as FuturesMutex, MutexGuard as FuturesMutexGuard},
 	prelude::*,
 };
-use libp2p::{
-	swarm::{
-		handler::ConnectionEvent, ConnectionHandler, ConnectionHandlerEvent, Stream,
-		SubstreamProtocol,
-	},
-	PeerId,
+use libp2p_core::PeerId;
+use libp2p_swarm::{
+	handler::ConnectionEvent, ConnectionHandler, ConnectionHandlerEvent, Stream,
+	SubstreamProtocol,
 };
 
 use parking_lot::{Mutex, RwLock};
@@ -929,10 +927,8 @@ pub mod tests {
 		NotificationsInOpen, NotificationsInSubstreamHandshake, NotificationsOutOpen,
 	};
 	use asynchronous_codec::Framed;
-	use libp2p::{
-		core::muxing::SubstreamBox,
-		swarm::handler::{self, StreamUpgradeError},
-	};
+	use libp2p_core::muxing::SubstreamBox;
+	use libp2p_swarm::handler::{self, StreamUpgradeError};
 	use multistream_select::{dialer_select_proto, listener_select_proto, Negotiated, Version};
 	use std::{
 		collections::HashMap,

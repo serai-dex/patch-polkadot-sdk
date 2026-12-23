@@ -19,14 +19,15 @@
 //! Transport that serves as a common ground for all connections.
 
 use either::Either;
-use libp2p::{
-	core::{
-		muxing::StreamMuxerBox,
-		transport::{Boxed, OptionalTransport},
-		upgrade,
-	},
-	identity, noise, tcp, PeerId, Transport,
+use libp2p_core::{
+	muxing::StreamMuxerBox,
+	transport::{Boxed, OptionalTransport},
+	upgrade,
+	PeerId, Transport,
 };
+use libp2p_identity as identity;
+use libp2p_noise as noise;
+use libp2p_tcp as tcp;
 use std::time::Duration;
 
 /// Builds the transport that serves as a common ground for all connections.
@@ -39,7 +40,7 @@ use std::time::Duration;
 pub(crate) fn build_transport(
 	keypair: identity::Keypair,
 	memory_only: bool,
-) -> (Boxed<(PeerId, StreamMuxerBox)>, libp2p::metrics::Registry) {
+) -> (Boxed<(PeerId, StreamMuxerBox)>, libp2p_metrics::Registry) {
 	// Build the base layer of the transport.
 	let transport = if !memory_only {
 		// Main transport: DNS(TCP)
@@ -65,18 +66,18 @@ pub(crate) fn build_transport(
 			Either::Left(desktop_trans) */ tcp_trans
 		})
 	} else {
-		Either::Right(OptionalTransport::some(libp2p::core::transport::MemoryTransport::default()))
+		Either::Right(OptionalTransport::some(libp2p_core::transport::MemoryTransport::default()))
 	};
 
 	let authentication_config = noise::Config::new(&keypair).expect("Can create noise config. qed");
-	let multiplexing_config = libp2p::yamux::Config::default();
+	let multiplexing_config = libp2p_yamux::Config::default();
 
-	let mut registry = libp2p::metrics::Registry::default();
+	let mut registry = libp2p_metrics::Registry::default();
 	let transport = transport
 		.upgrade(upgrade::Version::V1Lazy)
 		.authenticate(authentication_config)
 		.multiplex(multiplexing_config)
 		.timeout(Duration::from_secs(20));
-	let transport = libp2p::metrics::BandwidthTransport::new(transport, &mut registry);
+	let transport = libp2p_metrics::BandwidthTransport::new(transport, &mut registry);
 	(transport.map(|(peer_id, conn), _| (peer_id, StreamMuxerBox::new(conn))).boxed(), registry)
 }

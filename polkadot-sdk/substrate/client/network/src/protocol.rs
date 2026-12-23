@@ -25,13 +25,10 @@ use crate::{
 };
 
 use codec::Encode;
-use libp2p::{
-	core::{transport::PortUse, Endpoint},
-	swarm::{
-		behaviour::FromSwarm, ConnectionDenied, ConnectionId, NetworkBehaviour, THandler,
-		THandlerInEvent, THandlerOutEvent, ToSwarm,
-	},
-	Multiaddr, PeerId,
+use libp2p_core::{Multiaddr, PeerId, transport::PortUse, Endpoint};
+use libp2p_swarm::{
+	behaviour::FromSwarm, ConnectionDenied, ConnectionId, NetworkBehaviour, THandler,
+	THandlerInEvent, THandlerOutEvent, ToSwarm,
 };
 use log::{debug, warn};
 

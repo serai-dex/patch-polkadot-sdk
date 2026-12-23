@@ -58,26 +58,23 @@ use array_bytes::bytes2hex;
 use futures::prelude::*;
 use futures_timer::Delay;
 use ip_network::IpNetwork;
-use libp2p::{
-	core::{transport::PortUse, Endpoint, Multiaddr},
-	kad::{
-		self,
-		store::{MemoryStore, MemoryStoreConfig, RecordStore},
-		Behaviour as Kademlia, BucketInserts, Config as KademliaConfig, Event as KademliaEvent,
-		Event, GetClosestPeersError, GetClosestPeersOk, GetProvidersError, GetProvidersOk,
-		GetRecordOk, PeerRecord, QueryId, QueryResult, Quorum, Record, RecordKey,
+use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
+use libp2p_kad::{
+	self as kad,
+	store::{MemoryStore, MemoryStoreConfig, RecordStore},
+	Behaviour as Kademlia, BucketInserts, Config as KademliaConfig, Event as KademliaEvent,
+	Event, GetClosestPeersError, GetClosestPeersOk, GetProvidersError, GetProvidersOk,
+	GetRecordOk, PeerRecord, QueryId, QueryResult, Quorum, Record, RecordKey,
+};
+use libp2p_mdns::{self as mdns, tokio::Behaviour as TokioMdns};
+use libp2p_core::multiaddr::Protocol;
+use libp2p_swarm::{
+	behaviour::{
+		toggle::{Toggle, ToggleConnectionHandler},
+		DialFailure, ExternalAddrConfirmed, FromSwarm,
 	},
-	mdns::{self, tokio::Behaviour as TokioMdns},
-	multiaddr::Protocol,
-	swarm::{
-		behaviour::{
-			toggle::{Toggle, ToggleConnectionHandler},
-			DialFailure, ExternalAddrConfirmed, FromSwarm,
-		},
-		ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, StreamProtocol, THandler,
-		THandlerInEvent, THandlerOutEvent, ToSwarm,
-	},
-	PeerId,
+	ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, StreamProtocol, THandler,
+	THandlerInEvent, THandlerOutEvent, ToSwarm,
 };
 use hashlink::linked_hash_set::LinkedHashSet;
 use log::{debug, error, info, trace, warn};
@@ -236,7 +233,7 @@ impl DiscoveryConfig {
 
 			config.set_replication_factor(kademlia_replication_factor);
 
-			config.set_record_filtering(libp2p::kad::StoreInserts::FilterBoth);
+			config.set_record_filtering(libp2p_kad::StoreInserts::FilterBoth);
 
 			config.set_query_timeout(KAD_QUERY_TIMEOUT);
 
@@ -939,7 +936,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
 						// We are not interested in this event at the moment.
 					},
 					KademliaEvent::InboundRequest { request } => match request {
-						libp2p::kad::InboundRequest::PutRecord { record: Some(record), .. } => {
+						libp2p_kad::InboundRequest::PutRecord { record: Some(record), .. } => {
 							return Poll::Ready(ToSwarm::GenerateEvent(
 								DiscoveryOut::PutRecordRequest(
 									record.key,
@@ -1069,7 +1066,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
 
 								continue;
 							},
-							Err(e @ libp2p::kad::GetRecordError::NotFound { .. }) => {
+							Err(e @ libp2p_kad::GetRecordError::NotFound { .. }) => {
 								trace!(
 									target: LOG_TARGET,
 									"Libp2p => Failed to get record: {:?}",

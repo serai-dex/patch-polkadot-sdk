@@ -39,10 +39,7 @@ use crate::types::ProtocolName;
 use asynchronous_codec::Framed;
 use bytes::BytesMut;
 use futures::prelude::*;
-use libp2p::{
-	core::{InboundUpgrade, OutboundUpgrade, UpgradeInfo},
-	PeerId,
-};
+use libp2p_core::{PeerId, InboundUpgrade, OutboundUpgrade, UpgradeInfo};
 use log::{debug, error, warn};
 use unsigned_varint::codec::UviBytes;
 

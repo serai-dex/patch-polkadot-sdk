@@ -780,7 +780,6 @@ sed -i s/"Copy, "/""/ ./polkadot-sdk/substrate/primitives/trie/src/hasher_random
 cargo_upgrade governor 0.10.0
 cargo_upgrade hash-db 0.17.0
 cargo_upgrade itertools 0.14.0
-cargo_upgrade libp2p 0.57.0
 cargo_upgrade libp2p-identity 0.3.0
 cargo_upgrade libp2p-kad 0.49.0
 cargo_upgrade macro_magic 0.6.0

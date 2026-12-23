@@ -18,11 +18,9 @@
 
 use crate::TelemetryPayload;
 use futures::{channel::mpsc, prelude::*};
-use libp2p::{
-	core::{
-		transport::{DialOpts, PortUse, Transport},
-		Endpoint,
-	},
+use libp2p_core::{
+	transport::{DialOpts, PortUse, Transport},
+	Endpoint,
 	Multiaddr,
 };
 use rand::Rng as _;

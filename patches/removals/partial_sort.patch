@@ -2,8 +2,7 @@ diff --git a/substrate/client/network/src/peer_store.rs b/substrate/client/netwo
 index d5e6016d0f14..38a40eb01b41 100644
 --- a/substrate/client/network/src/peer_store.rs
 +++ b/substrate/client/network/src/peer_store.rs
-@@ -24,7 +24,7 @@ use crate::service::{metrics::PeerStoreMetrics, traits::PeerStore as PeerStoreT}
- use libp2p::PeerId;
+@@ -26,6 +26,6 @@ use crate::service::{metrics::PeerStoreMetrics, traits::PeerStore as PeerStoreT}
  use log::trace;
  use parking_lot::Mutex;
 -use partial_sort::PartialSort;

@@ -412,9 +412,6 @@ version = "0.21.0"
 [workspace.dependencies.libc]
 version = "0.2.155"
 
-[workspace.dependencies.libp2p]
-version = "0.57.0"
-
 [workspace.dependencies.libp2p-identity]
 version = "0.3.0"
 

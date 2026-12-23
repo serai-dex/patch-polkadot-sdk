@@ -20,10 +20,7 @@
 //!
 //! **Warning**: These APIs are not stable.
 
-use libp2p::{
-	core::{ConnectedPoint, Endpoint as CoreEndpoint},
-	Multiaddr,
-};
+use libp2p_core::{ConnectedPoint, Endpoint as CoreEndpoint, Multiaddr};
 use serde::{Deserialize, Serialize};
 use std::{
 	collections::{HashMap, HashSet},

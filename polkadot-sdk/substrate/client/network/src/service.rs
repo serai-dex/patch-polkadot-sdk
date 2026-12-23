@@ -59,17 +59,13 @@ use crate::{
 
 use codec::DecodeAll;
 use futures::{channel::oneshot, prelude::*};
-use libp2p::{
-	connection_limits::{ConnectionLimits, Exceeded},
-	core::{upgrade, ConnectedPoint, Endpoint},
-	identify::Info as IdentifyInfo,
-	identity::ed25519,
-	multiaddr::{self, Multiaddr},
-	swarm::{
-		Config as SwarmConfig, ConnectionError, ConnectionId, DialError, Executor, ListenError,
-		NetworkBehaviour, Swarm, SwarmEvent,
-	},
-	PeerId,
+use libp2p_connection_limits::{ConnectionLimits, Exceeded};
+use libp2p_core::{multiaddr::{self, Multiaddr}, upgrade, ConnectedPoint, Endpoint, PeerId};
+use libp2p_identify::Info as IdentifyInfo;
+use libp2p_identity::ed25519;
+use libp2p_swarm::{
+	Config as SwarmConfig, ConnectionError, ConnectionId, DialError, Executor, ListenError,
+	NetworkBehaviour, Swarm, SwarmEvent,
 };
 use log::{debug, error, info, trace, warn};
 use metrics::{Histogram, MetricSources, Metrics};
@@ -85,7 +81,7 @@ use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedReceiver, TracingUnbound
 use sp_runtime::traits::Block as BlockT;
 
 pub use behaviour::{InboundFailure, OutboundFailure, ResponseFailure};
-pub use libp2p::identity::{DecodingError, Keypair, PublicKey};
+pub use libp2p_identity::{DecodingError, Keypair, PublicKey};
 pub use metrics::NotificationMetrics;
 pub use protocol::NotificationsSink;
 use std::{
@@ -112,7 +108,7 @@ pub mod traits;
 const LOG_TARGET: &str = "sub-libp2p";
 
 struct Libp2pBandwidthSink {
-	sink: libp2p::metrics::Registry,
+	sink: libp2p_metrics::Registry,
 }
 
 // A horrific implementation of the API to resolve existing API boundaries
@@ -886,7 +882,7 @@ where
 		let public_key =
 			PublicKey::try_decode_protobuf(&public_key).map_err(|error| error.to_string())?;
 		let peer_id: PeerId = peer_id.into();
-		let remote: libp2p::PeerId = public_key.to_peer_id();
+		let remote: libp2p_core::PeerId = public_key.to_peer_id();
 
 		Ok(peer_id == remote && public_key.verify(message, signature))
 	}

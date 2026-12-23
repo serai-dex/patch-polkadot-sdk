@@ -24,6 +24,10 @@
   transports due to the amount of dependencies they require, creating a massive
   security risk for no benefit.
 
+- `libp2p-monocrate`: Removes the `libp2p` crate in favor of its dependencies,
+   simplifying the dependency graph, clarifying functionality in use, and
+   ensuring `SwarmBuilder` is not in use.
+
 - `light_client`: Removes the unused light-client request server.
 
 - `memmap2`: Remove use of the `memmap2` crate.

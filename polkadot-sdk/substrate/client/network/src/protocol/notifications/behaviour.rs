@@ -34,14 +34,11 @@ use crate::{
 use bytes::BytesMut;
 use fnv::FnvHashMap;
 use futures::{future::BoxFuture, prelude::*, stream::FuturesUnordered};
-use libp2p::{
-	core::{transport::PortUse, Endpoint, Multiaddr},
-	swarm::{
-		behaviour::{ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm},
-		ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, NotifyHandler, THandler,
-		THandlerInEvent, THandlerOutEvent, ToSwarm,
-	},
-	PeerId,
+use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
+use libp2p_swarm::{
+	behaviour::{ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm},
+	ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, NotifyHandler, THandler,
+	THandlerInEvent, THandlerOutEvent, ToSwarm,
 };
 use log::{debug, error, trace, warn};
 use parking_lot::RwLock;
@@ -51,7 +48,7 @@ use smallvec::SmallVec;
 use tokio::sync::oneshot::error::RecvError;
 use tokio_stream::StreamMap;
 
-use libp2p::swarm::CloseConnection;
+use libp2p_swarm::CloseConnection;
 use std::{
 	cmp,
 	collections::{hash_map::Entry, VecDeque},

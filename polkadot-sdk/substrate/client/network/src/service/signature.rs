@@ -20,12 +20,12 @@
 
 //! Signature-related code
 
-pub use libp2p::identity::SigningError;
+pub use libp2p_identity::SigningError;
 
 /// Public key.
 pub enum PublicKey {
 	/// Litep2p public key.
-	Libp2p(libp2p::identity::PublicKey),
+	Libp2p(libp2p_identity::PublicKey),
 
 	/// Libp2p public key.
 	#[cfg(feature = "litep2p")]
@@ -55,7 +55,7 @@ impl PublicKey {
 /// Keypair.
 pub enum Keypair {
 	/// Libp2p keypair.
-	Libp2p(libp2p::identity::Keypair),
+	Libp2p(libp2p_identity::Keypair),
 
 	/// Litep2p keypair.
 	#[cfg(feature = "litep2p")]
@@ -65,7 +65,7 @@ pub enum Keypair {
 impl Keypair {
 	/// Generate ed25519 keypair.
 	pub fn generate_ed25519() -> Self {
-		Keypair::Libp2p(libp2p::identity::Keypair::generate_ed25519())
+		Keypair::Libp2p(libp2p_identity::Keypair::generate_ed25519())
 	}
 
 	/// Get [`Keypair`]'s public key.

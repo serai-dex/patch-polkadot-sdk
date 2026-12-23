@@ -24,24 +24,20 @@ use either::Either;
 
 use fnv::FnvHashMap;
 use futures::prelude::*;
-use libp2p::{
-	core::{transport::PortUse, ConnectedPoint, Endpoint},
-	identify::{
-		Behaviour as Identify, Config as IdentifyConfig, Event as IdentifyEvent,
-		Info as IdentifyInfo,
+use libp2p_core::{multiaddr::Protocol, Multiaddr, PeerId, transport::PortUse, ConnectedPoint, Endpoint};
+use libp2p_identify::{
+	Behaviour as Identify, Config as IdentifyConfig, Event as IdentifyEvent,
+	Info as IdentifyInfo,
+};
+use libp2p_identity::PublicKey;
+use libp2p_ping::{Behaviour as Ping, Config as PingConfig, Event as PingEvent};
+use libp2p_swarm::{
+	behaviour::{
+		AddressChange, ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm,
+		ListenFailure,
 	},
-	identity::PublicKey,
-	multiaddr::Protocol,
-	ping::{Behaviour as Ping, Config as PingConfig, Event as PingEvent},
-	swarm::{
-		behaviour::{
-			AddressChange, ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm,
-			ListenFailure,
-		},
-		ConnectionDenied, ConnectionHandler, ConnectionHandlerSelect, ConnectionId,
-		NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
-	},
-	Multiaddr, PeerId,
+	ConnectionDenied, ConnectionHandler, ConnectionHandlerSelect, ConnectionId,
+	NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
 };
 use log::{debug, error, trace, warn};
 use parking_lot::Mutex;

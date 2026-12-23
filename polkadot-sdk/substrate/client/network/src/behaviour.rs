@@ -30,15 +30,12 @@ use crate::{
 };
 
 use futures::channel::oneshot;
-use libp2p::{
-	connection_limits::ConnectionLimits,
-	core::Multiaddr,
-	identify::Info as IdentifyInfo,
-	identity::PublicKey,
-	kad::{Record, RecordKey},
-	swarm::NetworkBehaviour,
-	PeerId, StreamProtocol,
-};
+use libp2p_connection_limits::ConnectionLimits;
+use libp2p_core::{Multiaddr, PeerId};
+use libp2p_identify::Info as IdentifyInfo;
+use libp2p_identity::PublicKey;
+use libp2p_kad::{Record, RecordKey};
+use libp2p_swarm::{NetworkBehaviour, StreamProtocol};
 
 use parking_lot::Mutex;
 use sp_runtime::traits::Block as BlockT;
@@ -52,10 +49,11 @@ pub use crate::request_responses::{InboundFailure, OutboundFailure, ResponseFail
 
 /// General behaviour of the network. Combines all protocols together.
 #[derive(NetworkBehaviour)]
+#[behaviour(prelude = "libp2p_swarm::derive_prelude")]
 #[behaviour(to_swarm = "BehaviourOut")]
 pub struct Behaviour<B: BlockT> {
 	/// Connection limits.
-	connection_limits: libp2p::connection_limits::Behaviour,
+	connection_limits: libp2p_connection_limits::Behaviour,
 	/// All the substrate-specific protocols.
 	substrate: Protocol<B>,
 	/// Periodically pings and identifies the nodes we are connected to, and store information in a
@@ -200,7 +198,7 @@ impl<B: BlockT> Behaviour<B> {
 				request_response_protocols.into_iter(),
 				peer_store_handle,
 			)?,
-			connection_limits: libp2p::connection_limits::Behaviour::new(connection_limits),
+			connection_limits: libp2p_connection_limits::Behaviour::new(connection_limits),
 		})
 	}
 

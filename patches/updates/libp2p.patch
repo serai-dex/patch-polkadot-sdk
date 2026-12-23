@@ -45,7 +45,7 @@ index 26a16a5..068a149 100644
  struct Libp2pBandwidthSink {
 -	#[allow(deprecated)]
 -	sink: Arc<transport::BandwidthSinks>,
-+	sink: libp2p::metrics::Registry,
++	sink: libp2p_metrics::Registry,
  }
  
 +// A horrific implementation of the API to resolve existing API boundaries
@@ -106,13 +106,7 @@ diff --git a/substrate/client/network/src/transport.rs b/substrate/client/networ
 index 2f6b7a6..61ba35b 100644
 --- a/substrate/client/network/src/transport.rs
 +++ b/substrate/client/network/src/transport.rs
-@@ -25,14 +25,10 @@ use libp2p::{
- 		transport::{Boxed, OptionalTransport},
- 		upgrade,
- 	},
--	identity, noise, tcp, PeerId, Transport, TransportExt,
-+	identity, noise, tcp, PeerId, Transport,
- };
+@@ -25,9 +25,5 @@ use libp2p::{
  use std::{sync::Arc, time::Duration};
  
 -// TODO: Create a wrapper similar to upstream `BandwidthTransport` that tracks sent/received bytes
@@ -132,15 +126,15 @@ index 2f6b7a6..61ba35b 100644
  	keypair: identity::Keypair,
  	memory_only: bool,
 -) -> (Boxed<(PeerId, StreamMuxerBox)>, Arc<BandwidthSinks>) {
-+) -> (Boxed<(PeerId, StreamMuxerBox)>, libp2p::metrics::Registry) {
++) -> (Boxed<(PeerId, StreamMuxerBox)>, libp2p_metrics::Registry) {
  	// Build the base layer of the transport.
  	let transport = if !memory_only {
  		// Main transport: DNS(TCP)
 @@ -76,12 +71,12 @@ pub fn build_transport(
  	let authentication_config = noise::Config::new(&keypair).expect("Can create noise config. qed");
- 	let multiplexing_config = libp2p::yamux::Config::default();
+ 	let multiplexing_config = libp2p_yamux::Config::default();
  
-+	let mut registry = libp2p::metrics::Registry::default();
++	let mut registry = libp2p_metrics::Registry::default();
  	let transport = transport
  		.upgrade(upgrade::Version::V1Lazy)
  		.authenticate(authentication_config)
@@ -150,20 +144,15 @@ index 2f6b7a6..61ba35b 100644
 -
 -	transport.with_bandwidth_logging()
 +		.timeout(Duration::from_secs(20));
-+	let transport = libp2p::metrics::BandwidthTransport::new(transport, &mut registry);
++	let transport = libp2p_metrics::BandwidthTransport::new(transport, &mut registry);
 +	(transport.map(|(peer_id, conn), _| (peer_id, StreamMuxerBox::new(conn))).boxed(), registry)
  }
 diff --git a/substrate/client/network/Cargo.toml b/substrate/client/network/Cargo.toml
 index 1f40ea9..5087611 100644
 --- a/substrate/client/network/Cargo.toml
 +++ b/substrate/client/network/Cargo.toml
-@@ -32,6 +32,7 @@ fnv = { workspace = true }
- futures = { workspace = true }
- futures-timer = { workspace = true }
- hmac = { workspace = true }
- ip_network = { workspace = true }
--libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux"], workspace = true }
-+libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux", "metrics"], workspace = true }
+@@ -54,2 +54,3 @@ fnv = { workspace = true }
+ libp2p-metrics = { version = "0.18", default-features = false, features = ["identify", "kad", "ping"] }
 +prometheus-client = { version = "0.25", default-features = false }
  hashlink = { version = "0.12" }
 diff --git a/substrate/client/network/types/src/multiaddr/protocol.rs b/substrate/client/network/types/src/multiaddr/protocol.rs

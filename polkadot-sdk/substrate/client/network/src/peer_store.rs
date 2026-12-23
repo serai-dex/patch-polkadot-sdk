@@ -21,7 +21,7 @@
 
 use crate::service::{metrics::PeerStoreMetrics, traits::PeerStore as PeerStoreT};
 
-use libp2p::PeerId;
+use libp2p_core::PeerId;
 use log::trace;
 use parking_lot::Mutex;
 

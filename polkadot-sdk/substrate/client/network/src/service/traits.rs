@@ -51,7 +51,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-pub use libp2p::identity::SigningError;
+pub use libp2p_identity::SigningError;
 
 /// Supertrait defining the services provided by [`NetworkBackend`] service handle.
 pub trait NetworkService:

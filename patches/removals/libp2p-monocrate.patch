@@ -1,0 +1,620 @@
+diff --git a/substrate/client/network/src/behaviour.rs b/substrate/client/network/src/behaviour.rs
+index 61d8afe..9ce7041 100644
+--- a/substrate/client/network/src/behaviour.rs
++++ b/substrate/client/network/src/behaviour.rs
+@@ -30,15 +30,12 @@ use crate::{
+ };
+ 
+ use futures::channel::oneshot;
+-use libp2p::{
+-	connection_limits::ConnectionLimits,
+-	core::Multiaddr,
+-	identify::Info as IdentifyInfo,
+-	identity::PublicKey,
+-	kad::{Record, RecordKey},
+-	swarm::NetworkBehaviour,
+-	PeerId, StreamProtocol,
+-};
++use libp2p_connection_limits::ConnectionLimits;
++use libp2p_core::{Multiaddr, PeerId};
++use libp2p_identify::Info as IdentifyInfo;
++use libp2p_identity::PublicKey;
++use libp2p_kad::{Record, RecordKey};
++use libp2p_swarm::{NetworkBehaviour, StreamProtocol};
+ 
+ use parking_lot::Mutex;
+ use sp_runtime::traits::Block as BlockT;
+@@ -54,8 +51,9 @@ pub use crate::request_responses::{InboundFailure, OutboundFailure, ResponseFail
+ #[derive(NetworkBehaviour)]
++#[behaviour(prelude = "libp2p_swarm::derive_prelude")]
+ #[behaviour(to_swarm = "BehaviourOut")]
+ pub struct Behaviour<B: BlockT> {
+ 	/// Connection limits.
+-	connection_limits: libp2p::connection_limits::Behaviour,
++	connection_limits: libp2p_connection_limits::Behaviour,
+ 	/// All the substrate-specific protocols.
+ 	substrate: Protocol<B>,
+ 	/// Periodically pings and identifies the nodes we are connected to, and store information in a
+@@ -200,7 +197,7 @@ impl<B: BlockT> Behaviour<B> {
+ 				request_response_protocols.into_iter(),
+ 				peer_store_handle,
+ 			)?,
+-			connection_limits: libp2p::connection_limits::Behaviour::new(connection_limits),
++			connection_limits: libp2p_connection_limits::Behaviour::new(connection_limits),
+ 		})
+ 	}
+ 
+diff --git a/substrate/client/network/src/discovery.rs b/substrate/client/network/src/discovery.rs
+index 8d24754..880d3b7 100644
+--- a/substrate/client/network/src/discovery.rs
++++ b/substrate/client/network/src/discovery.rs
+@@ -58,26 +58,23 @@ use array_bytes::bytes2hex;
+ use futures::prelude::*;
+ use futures_timer::Delay;
+ use ip_network::IpNetwork;
+-use libp2p::{
+-	core::{transport::PortUse, Endpoint, Multiaddr},
+-	kad::{
+-		self,
+-		store::{MemoryStore, MemoryStoreConfig, RecordStore},
+-		Behaviour as Kademlia, BucketInserts, Config as KademliaConfig, Event as KademliaEvent,
+-		Event, GetClosestPeersError, GetClosestPeersOk, GetProvidersError, GetProvidersOk,
+-		GetRecordOk, PeerRecord, QueryId, QueryResult, Quorum, Record, RecordKey,
+-	},
+-	mdns::{self, tokio::Behaviour as TokioMdns},
+-	multiaddr::Protocol,
+-	swarm::{
+-		behaviour::{
+-			toggle::{Toggle, ToggleConnectionHandler},
+-			DialFailure, ExternalAddrConfirmed, FromSwarm,
+-		},
+-		ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, StreamProtocol, THandler,
+-		THandlerInEvent, THandlerOutEvent, ToSwarm,
++use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
++use libp2p_kad::{
++	self as kad,
++	store::{MemoryStore, MemoryStoreConfig, RecordStore},
++	Behaviour as Kademlia, BucketInserts, Config as KademliaConfig, Event as KademliaEvent,
++	Event, GetClosestPeersError, GetClosestPeersOk, GetProvidersError, GetProvidersOk,
++	GetRecordOk, PeerRecord, QueryId, QueryResult, Quorum, Record, RecordKey,
++};
++use libp2p_mdns::{self as mdns, tokio::Behaviour as TokioMdns};
++use libp2p_core::multiaddr::Protocol;
++use libp2p_swarm::{
++	behaviour::{
++		toggle::{Toggle, ToggleConnectionHandler},
++		DialFailure, ExternalAddrConfirmed, FromSwarm,
+ 	},
+-	PeerId,
++	ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, StreamProtocol, THandler,
++	THandlerInEvent, THandlerOutEvent, ToSwarm,
+ };
+ use linked_hash_set::LinkedHashSet;
+ use log::{debug, error, info, trace, warn};
+@@ -236,7 +233,7 @@ impl DiscoveryConfig {
+ 
+ 			config.set_replication_factor(kademlia_replication_factor);
+ 
+-			config.set_record_filtering(libp2p::kad::StoreInserts::FilterBoth);
++			config.set_record_filtering(libp2p_kad::StoreInserts::FilterBoth);
+ 
+ 			config.set_query_timeout(KAD_QUERY_TIMEOUT);
+ 
+@@ -939,7 +936,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
+ 						// We are not interested in this event at the moment.
+ 					},
+ 					KademliaEvent::InboundRequest { request } => match request {
+-						libp2p::kad::InboundRequest::PutRecord { record: Some(record), .. } => {
++						libp2p_kad::InboundRequest::PutRecord { record: Some(record), .. } => {
+ 							return Poll::Ready(ToSwarm::GenerateEvent(
+ 								DiscoveryOut::PutRecordRequest(
+ 									record.key,
+@@ -1069,7 +1066,7 @@ impl NetworkBehaviour for DiscoveryBehaviour {
+ 
+ 								continue;
+ 							},
+-							Err(e @ libp2p::kad::GetRecordError::NotFound { .. }) => {
++							Err(e @ libp2p_kad::GetRecordError::NotFound { .. }) => {
+ 								trace!(
+ 									target: LOG_TARGET,
+ 									"Libp2p => Failed to get record: {:?}",
+diff --git a/substrate/client/network/src/litep2p/service.rs b/substrate/client/network/src/litep2p/service.rs
+index 8638ffe..45003b1 100644
+--- a/substrate/client/network/src/litep2p/service.rs
++++ b/substrate/client/network/src/litep2p/service.rs
+@@ -34,7 +34,7 @@ use crate::{
+ 
+ use codec::DecodeAll;
+ use futures::{channel::oneshot, stream::BoxStream};
+-use libp2p::identity::SigningError;
++use libp2p_identity::SigningError;
+ use litep2p::{
+ 	addresses::PublicAddresses, crypto::ed25519::Keypair,
+ 	types::multiaddr::Multiaddr as LiteP2pMultiaddr,
+diff --git a/substrate/client/network/src/network_state.rs b/substrate/client/network/src/network_state.rs
+index fbc41ba..b1c9f93 100644
+--- a/substrate/client/network/src/network_state.rs
++++ b/substrate/client/network/src/network_state.rs
+@@ -20,10 +20,7 @@
+ //!
+ //! **Warning**: These APIs are not stable.
+ 
+-use libp2p::{
+-	core::{ConnectedPoint, Endpoint as CoreEndpoint},
+-	Multiaddr,
+-};
++use libp2p_core::{ConnectedPoint, Endpoint as CoreEndpoint, Multiaddr};
+ use serde::{Deserialize, Serialize};
+ use std::{
+ 	collections::{HashMap, HashSet},
+diff --git a/substrate/client/network/src/peer_info.rs b/substrate/client/network/src/peer_info.rs
+index 6b4fb6b..de7b6c9 100644
+--- a/substrate/client/network/src/peer_info.rs
++++ b/substrate/client/network/src/peer_info.rs
+@@ -24,24 +24,20 @@ use either::Either;
+ 
+ use fnv::FnvHashMap;
+ use futures::prelude::*;
+-use libp2p::{
+-	core::{transport::PortUse, ConnectedPoint, Endpoint},
+-	identify::{
+-		Behaviour as Identify, Config as IdentifyConfig, Event as IdentifyEvent,
+-		Info as IdentifyInfo,
+-	},
+-	identity::PublicKey,
+-	multiaddr::Protocol,
+-	ping::{Behaviour as Ping, Config as PingConfig, Event as PingEvent},
+-	swarm::{
+-		behaviour::{
+-			AddressChange, ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm,
+-			ListenFailure,
+-		},
+-		ConnectionDenied, ConnectionHandler, ConnectionHandlerSelect, ConnectionId,
+-		NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
++use libp2p_core::{multiaddr::Protocol, Multiaddr, PeerId, transport::PortUse, ConnectedPoint, Endpoint};
++use libp2p_identify::{
++	Behaviour as Identify, Config as IdentifyConfig, Event as IdentifyEvent,
++	Info as IdentifyInfo,
++};
++use libp2p_identity::PublicKey;
++use libp2p_ping::{Behaviour as Ping, Config as PingConfig, Event as PingEvent};
++use libp2p_swarm::{
++	behaviour::{
++		AddressChange, ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm,
++		ListenFailure,
+ 	},
+-	Multiaddr, PeerId,
++	ConnectionDenied, ConnectionHandler, ConnectionHandlerSelect, ConnectionId,
++	NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
+ };
+ use log::{debug, error, trace, warn};
+ use parking_lot::Mutex;
+diff --git a/substrate/client/network/src/peer_store.rs b/substrate/client/network/src/peer_store.rs
+index b6e2e2b..0403647 100644
+--- a/substrate/client/network/src/peer_store.rs
++++ b/substrate/client/network/src/peer_store.rs
+@@ -21,6 +21,6 @@
+ 
+ use crate::service::{metrics::PeerStoreMetrics, traits::PeerStore as PeerStoreT};
+ 
+-use libp2p::PeerId;
++use libp2p_core::PeerId;
+ use log::trace;
+ use parking_lot::Mutex;
+diff --git a/substrate/client/network/src/protocol.rs b/substrate/client/network/src/protocol.rs
+index 93d4412..c9ed73b 100644
+--- a/substrate/client/network/src/protocol.rs
++++ b/substrate/client/network/src/protocol.rs
+@@ -25,13 +25,10 @@ use crate::{
+ };
+ 
+ use codec::Encode;
+-use libp2p::{
+-	core::{transport::PortUse, Endpoint},
+-	swarm::{
+-		behaviour::FromSwarm, ConnectionDenied, ConnectionId, NetworkBehaviour, THandler,
+-		THandlerInEvent, THandlerOutEvent, ToSwarm,
+-	},
+-	Multiaddr, PeerId,
++use libp2p_core::{Multiaddr, PeerId, transport::PortUse, Endpoint};
++use libp2p_swarm::{
++	behaviour::FromSwarm, ConnectionDenied, ConnectionId, NetworkBehaviour, THandler,
++	THandlerInEvent, THandlerOutEvent, ToSwarm,
+ };
+ use log::{debug, warn};
+ 
+diff --git a/substrate/client/network/src/protocol/notifications/behaviour.rs b/substrate/client/network/src/protocol/notifications/behaviour.rs
+index 68a90d3..8ae0bb7 100644
+--- a/substrate/client/network/src/protocol/notifications/behaviour.rs
++++ b/substrate/client/network/src/protocol/notifications/behaviour.rs
+@@ -34,14 +34,11 @@ use crate::{
+ use bytes::BytesMut;
+ use fnv::FnvHashMap;
+ use futures::{future::BoxFuture, prelude::*, stream::FuturesUnordered};
+-use libp2p::{
+-	core::{transport::PortUse, Endpoint, Multiaddr},
+-	swarm::{
+-		behaviour::{ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm},
+-		ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, NotifyHandler, THandler,
+-		THandlerInEvent, THandlerOutEvent, ToSwarm,
+-	},
+-	PeerId,
++use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
++use libp2p_swarm::{
++	behaviour::{ConnectionClosed, ConnectionEstablished, DialFailure, FromSwarm},
++	ConnectionDenied, ConnectionId, DialError, NetworkBehaviour, NotifyHandler, THandler,
++	THandlerInEvent, THandlerOutEvent, ToSwarm,
+ };
+ use log::{debug, error, trace, warn};
+ use parking_lot::RwLock;
+@@ -51,7 +48,7 @@ use smallvec::SmallVec;
+ use tokio::sync::oneshot::error::RecvError;
+ use tokio_stream::StreamMap;
+ 
+-use libp2p::swarm::CloseConnection;
++use libp2p_swarm::CloseConnection;
+ use std::{
+ 	cmp,
+ 	collections::{hash_map::Entry, VecDeque},
+diff --git a/substrate/client/network/src/protocol/notifications/handler.rs b/substrate/client/network/src/protocol/notifications/handler.rs
+index ca41606..36d4520 100644
+--- a/substrate/client/network/src/protocol/notifications/handler.rs
++++ b/substrate/client/network/src/protocol/notifications/handler.rs
+@@ -72,12 +72,10 @@ use futures::{
+ 	lock::{Mutex as FuturesMutex, MutexGuard as FuturesMutexGuard},
+ 	prelude::*,
+ };
+-use libp2p::{
+-	swarm::{
+-		handler::ConnectionEvent, ConnectionHandler, ConnectionHandlerEvent, Stream,
+-		SubstreamProtocol,
+-	},
+-	PeerId,
++use libp2p_core::PeerId;
++use libp2p_swarm::{
++	handler::ConnectionEvent, ConnectionHandler, ConnectionHandlerEvent, Stream,
++	SubstreamProtocol,
+ };
+ 
+ use parking_lot::{Mutex, RwLock};
+@@ -929,10 +927,8 @@ pub mod tests {
+ 		NotificationsInOpen, NotificationsInSubstreamHandshake, NotificationsOutOpen,
+ 	};
+ 	use asynchronous_codec::Framed;
+-	use libp2p::{
+-		core::muxing::SubstreamBox,
+-		swarm::handler::{self, StreamUpgradeError},
+-	};
++	use libp2p_core::muxing::SubstreamBox;
++	use libp2p_swarm::handler::{self, StreamUpgradeError};
+ 	use multistream_select::{dialer_select_proto, listener_select_proto, Negotiated, Version};
+ 	use std::{
+ 		collections::HashMap,
+diff --git a/substrate/client/network/src/protocol/notifications/service/mod.rs b/substrate/client/network/src/protocol/notifications/service/mod.rs
+index 23b15de..e332601 100644
+--- a/substrate/client/network/src/protocol/notifications/service/mod.rs
++++ b/substrate/client/network/src/protocol/notifications/service/mod.rs
+@@ -34,7 +34,7 @@ use futures::{
+ 	stream::{FuturesUnordered, Stream},
+ 	StreamExt,
+ };
+-use libp2p::PeerId;
++use libp2p_core::PeerId;
+ use parking_lot::Mutex;
+ use tokio::sync::{mpsc, oneshot};
+ use tokio_stream::wrappers::ReceiverStream;
+diff --git a/substrate/client/network/src/protocol/notifications/upgrade/collec.rs b/substrate/client/network/src/protocol/notifications/upgrade/collec.rs
+index bb7c685..d1ae5b7 100644
+--- a/substrate/client/network/src/protocol/notifications/upgrade/collec.rs
++++ b/substrate/client/network/src/protocol/notifications/upgrade/collec.rs
+@@ -17,7 +17,7 @@
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
+ use futures::prelude::*;
+-use libp2p::core::upgrade::{InboundUpgrade, UpgradeInfo};
++use libp2p_core::upgrade::{InboundUpgrade, UpgradeInfo};
+ use std::{
+ 	pin::Pin,
+ 	task::{Context, Poll},
+diff --git a/substrate/client/network/src/protocol/notifications/upgrade/notifications.rs b/substrate/client/network/src/protocol/notifications/upgrade/notifications.rs
+index f5f7169..16b03a2 100644
+--- a/substrate/client/network/src/protocol/notifications/upgrade/notifications.rs
++++ b/substrate/client/network/src/protocol/notifications/upgrade/notifications.rs
+@@ -39,10 +39,7 @@ use crate::types::ProtocolName;
+ use asynchronous_codec::Framed;
+ use bytes::BytesMut;
+ use futures::prelude::*;
+-use libp2p::{
+-	core::{InboundUpgrade, OutboundUpgrade, UpgradeInfo},
+-	PeerId,
+-};
++use libp2p_core::{PeerId, InboundUpgrade, OutboundUpgrade, UpgradeInfo};
+ use log::{debug, error, warn};
+ use unsigned_varint::codec::UviBytes;
+ 
+diff --git a/substrate/client/network/src/protocol_controller.rs b/substrate/client/network/src/protocol_controller.rs
+index 2da92fe..e9bbefc 100644
+--- a/substrate/client/network/src/protocol_controller.rs
++++ b/substrate/client/network/src/protocol_controller.rs
+@@ -44,7 +44,7 @@
+ use crate::peer_store::{PeerStoreProvider, ProtocolHandle as ProtocolHandleT};
+ 
+ use futures::{channel::oneshot, future::Either, FutureExt, StreamExt};
+-use libp2p::PeerId;
++use libp2p_core::PeerId;
+ use log::{debug, error, trace, warn};
+ use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedReceiver, TracingUnboundedSender};
+ use sp_arithmetic::traits::SaturatedConversion;
+diff --git a/substrate/client/network/src/request_responses.rs b/substrate/client/network/src/request_responses.rs
+index 96c9fe3..674ad3f 100644
+--- a/substrate/client/network/src/request_responses.rs
++++ b/substrate/client/network/src/request_responses.rs
+@@ -42,14 +42,11 @@ use crate::{
+ };
+ 
+ use futures::{channel::oneshot, prelude::*};
+-use libp2p::{
+-	core::{transport::PortUse, Endpoint, Multiaddr},
+-	request_response::{self, Behaviour, Codec, Message, ProtocolSupport, ResponseChannel},
+-	swarm::{
+-		behaviour::FromSwarm, handler::multi::MultiHandler, ConnectionDenied, ConnectionId,
+-		NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
+-	},
+-	PeerId,
++use libp2p_core::{transport::PortUse, Endpoint, Multiaddr, PeerId};
++use libp2p_request_response::{self as request_response, Behaviour, Codec, Message, ProtocolSupport, ResponseChannel};
++use libp2p_swarm::{
++	behaviour::FromSwarm, handler::multi::MultiHandler, ConnectionDenied, ConnectionId,
++	NetworkBehaviour, THandler, THandlerInEvent, THandlerOutEvent, ToSwarm,
+ };
+ 
+ use std::{
+@@ -62,7 +59,7 @@ use std::{
+ 	time::{Duration, Instant},
+ };
+ 
+-pub use libp2p::request_response::{Config, InboundRequestId, OutboundRequestId};
++pub use libp2p_request_response::{Config, InboundRequestId, OutboundRequestId};
+ 
+ /// Logging target for the file.
+ const LOG_TARGET: &str = "sub-libp2p::request-response";
+diff --git a/substrate/client/network/src/service.rs b/substrate/client/network/src/service.rs
+index a5422a0..e7fb11f 100644
+--- a/substrate/client/network/src/service.rs
++++ b/substrate/client/network/src/service.rs
+@@ -59,17 +59,13 @@ use crate::{
+ 
+ use codec::DecodeAll;
+ use futures::{channel::oneshot, prelude::*};
+-use libp2p::{
+-	connection_limits::{ConnectionLimits, Exceeded},
+-	core::{upgrade, ConnectedPoint, Endpoint},
+-	identify::Info as IdentifyInfo,
+-	identity::ed25519,
+-	multiaddr::{self, Multiaddr},
+-	swarm::{
+-		Config as SwarmConfig, ConnectionError, ConnectionId, DialError, Executor, ListenError,
+-		NetworkBehaviour, Swarm, SwarmEvent,
+-	},
+-	PeerId,
++use libp2p_connection_limits::{ConnectionLimits, Exceeded};
++use libp2p_core::{multiaddr::{self, Multiaddr}, upgrade, ConnectedPoint, Endpoint, PeerId};
++use libp2p_identify::Info as IdentifyInfo;
++use libp2p_identity::ed25519;
++use libp2p_swarm::{
++	Config as SwarmConfig, ConnectionError, ConnectionId, DialError, Executor, ListenError,
++	NetworkBehaviour, Swarm, SwarmEvent,
+ };
+ use log::{debug, error, info, trace, warn};
+ use metrics::{Histogram, MetricSources, Metrics};
+@@ -85,7 +81,7 @@ use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedReceiver, TracingUnbound
+ use sp_runtime::traits::Block as BlockT;
+ 
+ pub use behaviour::{InboundFailure, OutboundFailure, ResponseFailure};
+-pub use libp2p::identity::{DecodingError, Keypair, PublicKey};
++pub use libp2p_identity::{DecodingError, Keypair, PublicKey};
+ pub use metrics::NotificationMetrics;
+ pub use protocol::NotificationsSink;
+ use std::{
+@@ -886,7 +882,7 @@ where
+ 		let public_key =
+ 			PublicKey::try_decode_protobuf(&public_key).map_err(|error| error.to_string())?;
+ 		let peer_id: PeerId = peer_id.into();
+-		let remote: libp2p::PeerId = public_key.to_peer_id();
++		let remote: libp2p_core::PeerId = public_key.to_peer_id();
+ 
+ 		Ok(peer_id == remote && public_key.verify(message, signature))
+ 	}
+diff --git a/substrate/client/network/src/service/signature.rs b/substrate/client/network/src/service/signature.rs
+index c878da5..339e0fa 100644
+--- a/substrate/client/network/src/service/signature.rs
++++ b/substrate/client/network/src/service/signature.rs
+@@ -20,12 +20,12 @@
+ 
+ //! Signature-related code
+ 
+-pub use libp2p::identity::SigningError;
++pub use libp2p_identity::SigningError;
+ 
+ /// Public key.
+ pub enum PublicKey {
+ 	/// Litep2p public key.
+-	Libp2p(libp2p::identity::PublicKey),
++	Libp2p(libp2p_identity::PublicKey),
+ 
+ 	/// Libp2p public key.
+ 	#[cfg(feature = "litep2p")]
+@@ -55,7 +55,7 @@ impl PublicKey {
+ /// Keypair.
+ pub enum Keypair {
+ 	/// Libp2p keypair.
+-	Libp2p(libp2p::identity::Keypair),
++	Libp2p(libp2p_identity::Keypair),
+ 
+ 	/// Litep2p keypair.
+ 	#[cfg(feature = "litep2p")]
+@@ -65,7 +65,7 @@ pub enum Keypair {
+ impl Keypair {
+ 	/// Generate ed25519 keypair.
+ 	pub fn generate_ed25519() -> Self {
+-		Keypair::Libp2p(libp2p::identity::Keypair::generate_ed25519())
++		Keypair::Libp2p(libp2p_identity::Keypair::generate_ed25519())
+ 	}
+ 
+ 	/// Get [`Keypair`]'s public key.
+diff --git a/substrate/client/network/src/service/traits.rs b/substrate/client/network/src/service/traits.rs
+index ed17caa..bb482eb 100644
+--- a/substrate/client/network/src/service/traits.rs
++++ b/substrate/client/network/src/service/traits.rs
+@@ -51,7 +51,7 @@ use std::{
+ 	time::{Duration, Instant},
+ };
+ 
+-pub use libp2p::identity::SigningError;
++pub use libp2p_identity::SigningError;
+ 
+ /// Supertrait defining the services provided by [`NetworkBackend`] service handle.
+ pub trait NetworkService:
+diff --git a/substrate/client/network/src/transport.rs b/substrate/client/network/src/transport.rs
+index 9a85723..c1127ce 100644
+--- a/substrate/client/network/src/transport.rs
++++ b/substrate/client/network/src/transport.rs
+@@ -19,12 +19,13 @@
+ //! Transport that serves as a common ground for all connections.
+ 
+ use either::Either;
+-use libp2p::{
+-	core::{
+-		muxing::StreamMuxerBox,
+-		transport::{Boxed, OptionalTransport},
+-		upgrade,
+-	},
+-	identity, noise, tcp, PeerId, Transport, TransportExt,
++use libp2p_core::{
++	muxing::StreamMuxerBox,
++	transport::{Boxed, OptionalTransport},
++	upgrade,
++	PeerId, Transport,
+ };
++use libp2p_identity as identity;
++use libp2p_noise as noise;
++use libp2p_tcp as tcp;
+ use std::{sync::Arc, time::Duration};
+@@ -65,10 +66,10 @@ pub(crate) fn build_transport(
+ 			Either::Left(desktop_trans) */ tcp_trans
+ 		})
+ 	} else {
+-		Either::Right(OptionalTransport::some(libp2p::core::transport::MemoryTransport::default()))
++		Either::Right(OptionalTransport::some(libp2p_core::transport::MemoryTransport::default()))
+ 	};
+ 
+ 	let authentication_config = noise::Config::new(&keypair).expect("Can create noise config. qed");
+-	let multiplexing_config = libp2p::yamux::Config::default();
++	let multiplexing_config = libp2p_yamux::Config::default();
+ 
+ 	let transport = transport
+diff --git a/substrate/client/telemetry/src/endpoints.rs b/substrate/client/telemetry/src/endpoints.rs
+index 824e9c4..f999129 100644
+--- a/substrate/client/telemetry/src/endpoints.rs
++++ b/substrate/client/telemetry/src/endpoints.rs
+@@ -16,7 +16,7 @@
+ // You should have received a copy of the GNU General Public License
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
+-use libp2p::multiaddr::{self, Multiaddr};
++use libp2p_core::multiaddr::{self, Multiaddr};
+ use serde::{Deserialize, Deserializer, Serialize};
+ 
+ /// List of telemetry servers we want to talk to. Contains the URL of the server, and the
+diff --git a/substrate/client/telemetry/src/lib.rs b/substrate/client/telemetry/src/lib.rs
+index fe5ba62..dc1624d 100644
+--- a/substrate/client/telemetry/src/lib.rs
++++ b/substrate/client/telemetry/src/lib.rs
+@@ -37,7 +37,7 @@
+ #![warn(missing_docs)]
+ 
+ use futures::{channel::mpsc, prelude::*};
+-use libp2p::Multiaddr;
++use libp2p_core::Multiaddr;
+ use log::{error, warn};
+ use parking_lot::Mutex;
+ use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedReceiver, TracingUnboundedSender};
+diff --git a/substrate/client/telemetry/src/node.rs b/substrate/client/telemetry/src/node.rs
+index a2a2c63..b098a16 100644
+--- a/substrate/client/telemetry/src/node.rs
++++ b/substrate/client/telemetry/src/node.rs
+@@ -18,11 +18,9 @@
+ 
+ use crate::TelemetryPayload;
+ use futures::{channel::mpsc, prelude::*};
+-use libp2p::{
+-	core::{
+-		transport::{DialOpts, PortUse, Transport},
+-		Endpoint,
+-	},
++use libp2p_core::{
++	transport::{DialOpts, PortUse, Transport},
++	Endpoint,
+ 	Multiaddr,
+ };
+ use rand::Rng as _;
+diff --git a/substrate/client/telemetry/src/transport.rs b/substrate/client/telemetry/src/transport.rs
+index 8920d5f..43350b4 100644
+--- a/substrate/client/telemetry/src/transport.rs
++++ b/substrate/client/telemetry/src/transport.rs
+@@ -21,7 +21,7 @@ use futures::{
+ 	ready,
+ 	task::{Context, Poll},
+ };
+-use libp2p::{core::transport::timeout::TransportTimeout, Transport};
++use libp2p_core::{transport::timeout::TransportTimeout, Transport};
+ use std::{io, pin::Pin, time::Duration};
+ 
+ /// Timeout after which a connection attempt is considered failed. Includes the WebSocket HTTP
+@@ -66,7 +66,7 @@ pub(crate) trait StreamAndSink<I>: Stream + Sink<I> {}
+ impl<T: ?Sized + Stream + Sink<I>, I> StreamAndSink<I> for T {}
+ 
+ /// A type alias for the WebSocket transport.
+-pub(crate) type WsTrans = libp2p::core::transport::Boxed<
++pub(crate) type WsTrans = libp2p_core::transport::Boxed<
+ 	Pin<
+ 		Box<
+ 			dyn StreamAndSink<Vec<u8>, Item = Result<Vec<u8>, io::Error>, Error = io::Error> + Send,
+diff --git a/substrate/client/network/Cargo.toml b/substrate/client/network/Cargo.toml
+index ecc1f1ee2213..b8fc5a83f73c 100644
+--- a/substrate/client/network/Cargo.toml
++++ b/substrate/client/network/Cargo.toml
+@@ -38,7 +38,19 @@ futures = { workspace = true }
+ futures-timer = { workspace = true }
+ hmac = { workspace = true }
+ ip_network = { workspace = true }
+-libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux"], workspace = true }
++libp2p-identity = { version = "0.3", default-features = false, features = ["peerid"] }
++libp2p-core = { version = "0.44", default-features = false }
++libp2p-tcp = { version = "0.45", default-features = false, features = ["tokio"] }
++libp2p-noise = { version = "0.47", default-features = false }
++libp2p-yamux = { version = "0.48", default-features = false }
++libp2p-connection-limits = { version = "0.7", default-features = false }
++libp2p-ping = { version = "0.48", default-features = false }
++libp2p-identify = { version = "0.48", default-features = false }
++libp2p-kad = { version = "0.49", default-features = false }
++libp2p-mdns = { version = "0.49", default-features = false, features = ["tokio"] }
++libp2p-request-response = { version = "0.30", default-features = false }
++libp2p-swarm = { version = "0.48", default-features = false, features = ["tokio", "macros"] }
++libp2p-metrics = { version = "0.18", default-features = false, features = ["identify", "kad", "ping"] }
+ linked_hash_set = { workspace = true }
+ litep2p = { workspace = true, optional = true }
+ log = { workspace = true, default-features = true }
+diff --git a/substrate/client/telemetry/Cargo.toml b/substrate/client/telemetry/Cargo.toml
+index 1ebff618e0ce..70bfd138b0f1 100644
+--- a/substrate/client/telemetry/Cargo.toml
++++ b/substrate/client/telemetry/Cargo.toml
+@@ -19,7 +19,7 @@ targets = ["x86_64-unknown-linux-gnu"]
+ [dependencies]
+ chrono = { workspace = true }
+ futures = { workspace = true }
+-libp2p = { features = ["tcp", "tokio"], workspace = true }
++libp2p-core = { version = "0.44", default-features = false }
+ log = { workspace = true, default-features = true }
+ parking_lot = { workspace = true, default-features = true }
+ pin-project = { workspace = true }

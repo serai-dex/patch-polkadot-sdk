@@ -85,10 +85,8 @@ diff --git a/substrate/client/network/Cargo.toml b/substrate/client/network/Carg
 index ecc1f1ee2213..3326f9513188 100644
 --- a/substrate/client/network/Cargo.toml
 +++ b/substrate/client/network/Cargo.toml
-@@ -39,7 +39,7 @@ futures-timer = { workspace = true }
- hmac = { workspace = true }
- ip_network = { workspace = true }
- libp2p = { features = ["identify", "kad", "macros", "mdns", "noise", "ping", "request-response", "tcp", "tokio", "yamux"], workspace = true }
+@@ -53,5 +53,5 @@ futures-timer = { workspace = true }
+ libp2p-metrics = { version = "0.18", default-features = false, features = ["identify", "kad", "ping"] }
 -linked_hash_set = { workspace = true }
 +hashlink = { version = "0.12" }
  litep2p = { workspace = true, optional = true }
@@ -98,9 +96,7 @@ diff --git a/substrate/client/network/src/discovery.rs b/substrate/client/networ
 index 853e0e37bb24..1bad35655951 100644
 --- a/substrate/client/network/src/discovery.rs
 +++ b/substrate/client/network/src/discovery.rs
-@@ -79,7 +79,7 @@ use libp2p::{
- 	},
- 	PeerId,
+@@ -81,5 +81,5 @@ use libp2p::{
  };
 -use linked_hash_set::LinkedHashSet;
 +use hashlink::linked_hash_set::LinkedHashSet;
